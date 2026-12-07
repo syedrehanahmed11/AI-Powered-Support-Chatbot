@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Chatbot</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f3f4f6;margin:0;display:flex;justify-content:center}
+  #app{width:100%;max-width:560px;height:100vh;display:flex;flex-direction:column;background:#fff}
+  header{padding:14px 18px;background:#2563eb;color:#fff;font-weight:600}
+  #log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .m{max-width:80%;padding:10px 14px;border-radius:14px;line-height:1.4}
+  .u{align-self:flex-end;background:#2563eb;color:#fff}
+  .b{align-self:flex-start;background:#e5e7eb}
+  .fb{font-size:12px;margin-top:4px;cursor:pointer;user-select:none}
+  form{display:flex;gap:8px;padding:12px;border-top:1px solid #e5e7eb}
+  input{flex:1;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px}
+  button{padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>Support Assistant</header>
+  <div id="log"></div>
+  <form id="f"><input id="t" placeholder="Ask a question..." autocomplete="off" required><button>Send</button></form>
+</div>
+<script>
+let sid = sessionStorage.getItem("sid") || null;
+const log = document.getElementById("log");
+function add(text, cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = document.getElementById("t"); const msg = t.value.trim(); if(!msg) return;
+  add(msg,"u"); t.value="";
+  const res = await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg,session_id:sid})});
+  const data = await res.json();
+  sid = data.session_id; sessionStorage.setItem("sid", sid);
+  const b = add(data.response,"b");
+  const fb = document.createElement("div"); fb.className="fb"; fb.textContent="Helpful? 👍 👎";
+  fb.onclick = async ev => {
+    const helpful = ev.offsetX < fb.offsetWidth/1.6;
+    await fetch("/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message_id:data.message_id,helpful})});
+    fb.textContent="Thanks for the feedback!"; fb.onclick=null;
+  };
+  b.appendChild(fb);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+nltk>=3.8
+transformers>=4.40
+torch>=2.2
+scikit-learn>=1.4
+numpy>=1.26
+pytest>=8.0
+httpx>=0.27
